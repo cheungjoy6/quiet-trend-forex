@@ -79,6 +79,8 @@ function signalFor(closes) {
 async function order(fields) {
   seq += 1;
   const body = { client_order_id: `mf1.${COMMIT8}.${seq}`, asset_class: 'fx', type: 'market', time_in_force: 'gtc', ...fields };
+  // Venue qty step is 1e-8; raw division produces more decimals and is refused.
+  if (body.qty) body.qty = Number(body.qty).toFixed(8);
   if (process.env.DRY_RUN === '1') { log('dry-run order', JSON.stringify(body)); return { order: { status: 'dry-run' } }; }
   const accepted = await venue('/v1/orders', { method: 'POST', body: JSON.stringify(body) });
   log('order', body.side, body.symbol, body.notional ? `$${body.notional}` : body.qty,
